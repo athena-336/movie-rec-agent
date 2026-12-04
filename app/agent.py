@@ -64,7 +64,11 @@ def run_tool(name, args, catalog, config, user_id):
     try:
         if name == "search_movies":
             search = catalog.search_movies if config.semantic_search else catalog.keyword_search
-            return search(**args)
+            k = max(20, min(int(args.get("k") or 20), 30))
+            seen = catalog.watched.get(user_id, set()) if config.personalization else set()
+            # over-fetch so k unwatched movies remain; done in code, not left to the model
+            hits = search(args["query"], k + len(seen))
+            return [h for h in hits if h["movie_id"] not in seen][:k]
         if name == "filter_movies":
             return catalog.filter_movies(**args)
         if name == "get_movie_details":
@@ -73,7 +77,7 @@ def run_tool(name, args, catalog, config, user_id):
             # user_id comes from the request, never from the model
             return catalog.exclude_watched(args["movie_ids"], user_id)
         return {"error": f"unknown tool {name}"}
-    except (TypeError, KeyError) as e:
+    except (TypeError, KeyError, ValueError) as e:
         return {"error": f"bad arguments: {e}"}
 
 
@@ -95,6 +99,9 @@ def recommend(client, catalog, request, user_id=None, n=3, constraints=None, con
 
     system = (f"You are a movie recommendation agent. Recommend up to {n} movies. "
               "Use only movies returned by the tools and base explanations on their details. "
+              "In search queries describe only story, theme and mood; leave runtime and year to filter_movies. "
+              "Check details for up to 8 candidates. Respect soft preferences such as tone: "
+              "if the user wants something lighter, avoid horror and very dark films. "
               "Finish by calling submit_recommendations.")
     messages = [{"role": "user", "content":
                  f"{request}\n\nHard constraints: {json.dumps(constraints)}"}]

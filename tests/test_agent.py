@@ -1,7 +1,7 @@
 """Offline tests with a scripted fake LLM (no API key needed)."""
 from types import SimpleNamespace as NS
 
-from app.agent import Config, recommend
+from app.agent import Config, recommend, run_tool
 from app.tools import ToyCatalog
 from app.validator import validate
 
@@ -42,3 +42,12 @@ def test_validator_off_keeps_bad_pick():
     out = recommend(FakeClient(submit(5)), ToyCatalog(), "x",
                     constraints={"max_runtime": 120}, config=Config(validator=False))
     assert [r["movie_id"] for r in out["recommendations"]] == [5]
+
+
+def test_search_skips_watched_only_with_personalization():
+    def ids(config):
+        hits = run_tool("search_movies", {"query": "time loop", "k": 5}, ToyCatalog(), config, "demo")
+        return {h["movie_id"] for h in hits}
+
+    assert not ids(Config()) & {1, 4}
+    assert {1, 4} <= ids(Config(personalization=False))

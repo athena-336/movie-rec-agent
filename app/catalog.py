@@ -49,7 +49,7 @@ class MovieCatalog(ToyCatalog):
         self.index.add(vectors)
 
     def search_movies(self, query, k=10):
-        k = max(1, min(k, 50))
+        k = max(1, min(k, len(self.ids)))
         vector = np.asarray(self.encoder([query]), dtype="float32")
         _, rows = self.index.search(vector, k)
         return [{"movie_id": self.ids[i], "title": self.movies[self.ids[i]]["title"]}
