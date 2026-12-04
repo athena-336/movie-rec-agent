@@ -1,0 +1,12 @@
+# Defaults target LM Studio running on the host. Override with shell variables.
+services:
+  api:
+    build: .
+    ports:
+      - "8000:8000"
+    environment:
+      ANTHROPIC_BASE_URL: ${ANTHROPIC_BASE_URL:-http://host.docker.internal:1234}
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-lmstudio}
+      AGENT_MODEL: ${AGENT_MODEL:-qwen/qwen3-8b}
+    extra_hosts:
+      - "host.docker.internal:host-gateway"

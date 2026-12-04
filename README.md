@@ -24,8 +24,16 @@ user_id is a MovieLens userId such as "1".
 
 ## Docker
 
-    docker build -t movie-agent .
-    docker run -p 8000:8000 -e ANTHROPIC_API_KEY -v "$PWD/data:/srv/data" movie-agent
+Start the LM Studio server (port 1234) with `qwen/qwen3-8b` loaded, then:
+
+    docker compose up --build
+
+Open http://localhost:8000/docs. The first build downloads dependencies and builds embeddings.
+
+To use the Claude API instead:
+
+    ANTHROPIC_BASE_URL=https://api.anthropic.com ANTHROPIC_API_KEY=your_key \
+    AGENT_MODEL=claude-sonnet-5-5 docker compose up --build
 
 ## To do
 - Collaborative filtering and no-tool LLM baselines
