@@ -38,8 +38,11 @@ To use the Claude API instead:
 Runs resume from `results/`. Delete that file after changing prompts or code.
 
 ### Before reporting numbers
-- `eval/requests.jsonl` is a **draft**: constraints were guessed by keyword rules.
-  Check every line and set `"verified": true`.
+- `eval/requests.jsonl` constraints were drafted by keyword rules, then reviewed by an AI
+  assistant (Claude), not by human annotators. Report this.
+- Labelling rule: only explicitly requested genres and decades; several genres means all
+  must match. Open "A or B" tastes keep one genre or none, and rating (R) or
+  black-and-white requests are not encoded.
 - User profiles for ReDial requests are simulated (ReDial users are not MovieLens users).
 - Agent rank mode is a single LLM call with catalog details, not the tool loop.
 - The agent receives labelled constraints, so constraint extraction is not evaluated.
