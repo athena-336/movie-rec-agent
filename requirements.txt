@@ -1,0 +1,8 @@
+anthropic
+fastapi
+uvicorn
+pytest
+requests
+numpy
+faiss-cpu
+sentence-transformers
