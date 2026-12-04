@@ -1,7 +1,8 @@
 .git
 .env
-**/__pycache__
+__pycache__
 .pytest_cache
+results
 data/tmdb_cache
-data/embeddings.npy
 data/*.zip
+data/*.npy
