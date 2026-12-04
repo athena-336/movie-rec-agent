@@ -51,3 +51,17 @@ def test_search_skips_watched_only_with_personalization():
 
     assert not ids(Config()) & {1, 4}
     assert {1, 4} <= ids(Config(personalization=False))
+
+
+def test_last_steps_only_offer_submit():
+    offered = []
+    queue = [call("get_movie_details", {"movie_id": 2})] * 2 + [submit(2)]
+
+    def create(**kw):
+        offered.append([t["name"] for t in kw["tools"]])
+        return queue.pop(0)
+
+    out = recommend(NS(messages=NS(create=create)), ToyCatalog(), "x",
+                    constraints={}, config=Config(max_steps=4))
+    assert offered[-1] == ["submit_recommendations"]
+    assert [r["movie_id"] for r in out["recommendations"]] == [2]

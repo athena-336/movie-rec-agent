@@ -13,7 +13,7 @@ class Config:
     semantic_search: bool = True
     personalization: bool = True
     validator: bool = True
-    max_steps: int = 8
+    max_steps: int = 16
 
 
 def _tool(name, description, properties, required):
@@ -100,16 +100,20 @@ def recommend(client, catalog, request, user_id=None, n=3, constraints=None, con
     system = (f"You are a movie recommendation agent. Recommend up to {n} movies. "
               "Use only movies returned by the tools and base explanations on their details. "
               "In search queries describe only story, theme and mood; leave runtime and year to filter_movies. "
-              "Check details for up to 8 candidates. Respect soft preferences such as tone: "
+              "Check details for at most 5 candidates, then submit. Respect soft preferences such as tone: "
               "if the user wants something lighter, avoid horror and very dark films. "
               "Finish by calling submit_recommendations.")
     messages = [{"role": "user", "content":
                  f"{request}\n\nHard constraints: {json.dumps(constraints)}"}]
     trace, valid, rejected, retried = [], [], [], False
 
-    for _ in range(config.max_steps):
-        resp = client.messages.create(model=MODEL, max_tokens=2000, system=system,
-                                      tools=build_tools(config), messages=messages)
+    for step in range(config.max_steps):
+        # keep the last two steps for submitting (and one retry) so we never run out silently
+        closing = step >= config.max_steps - 2
+        tools = [SUBMIT] if closing else build_tools(config)
+        prompt = system + (" Stop searching and call submit_recommendations now." if closing else "")
+        resp = client.messages.create(model=MODEL, max_tokens=2000, system=prompt,
+                                      tools=tools, messages=messages)
         messages.append({"role": "assistant", "content": resp.content})
         calls = [b for b in resp.content if b.type == "tool_use"]
         if not calls:
