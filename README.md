@@ -49,6 +49,32 @@ Runs resume from `results/`. Delete that file after changing prompts or code.
 - The validator enforces the same rules that valid_share measures; report this.
 - Watched titles are removed in code during search, not by the model's own choice.
 
+## Results
+
+Model: `qwen/qwen3-8b` (MLX, 4-bit) in LM Studio, context length 8192.
+
+Ranking (50 users; 5 held-out liked movies among 99 unseen):
+
+| System | NDCG@10 | Recall@10 |
+|---|---|---|
+| Collaborative filtering | 0.618 | 0.664 |
+| LLM, titles only | 0.131 | 0.168 |
+| LLM with catalog details (agent rank mode) | 0.080 | 0.108 |
+| Random order (simulated) | 0.074 | 0.097 |
+
+Request handling (first 30 test requests, 3 recommendations each):
+
+| System | valid_share | fill_rate | Valid out of 90 |
+|---|---|---|---|
+| Collaborative filtering | 0.156 | 1.000 | 14 |
+| LLM, no tools | 0.711 | 1.000 | 64 |
+| Agent | 1.000 | 0.900 | 81 |
+| Agent without semantic search | 1.000 | 0.689 | 62 |
+| Agent without personalization | 1.000 | 0.944 | 85 |
+| Agent without validator | 1.000 | 0.867 | 78 |
+
+Read these with the limitations above.
+
 ## Data
 - Movie metadata from TMDB. This product uses the TMDB API but is not endorsed or certified by TMDB.
 - Ratings: MovieLens ml-latest-small (GroupLens), see `data/ml-latest-small/README.txt`.
