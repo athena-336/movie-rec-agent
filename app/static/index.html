@@ -15,7 +15,7 @@ h1{margin:0 0 8px;font-size:44px;line-height:1.15;letter-spacing:4px;text-transf
 
 /* TV + popcorn */
 .set{display:flex;align-items:center;gap:20px}
-.tvwrap{flex:1;min-width:0;max-width:444px;display:flex;flex-direction:column;align-items:center}
+.tvwrap{flex:1;min-width:0;max-width:444px;align-self:flex-start;display:flex;flex-direction:column;align-items:center}
 .antenna{margin-bottom:-4px;flex:none}
 .tv{width:100%;background:#5c5f66;border-radius:22px;padding:12px 12px 16px;box-shadow:0 4px 0 #262a3d}
 .screen{height:261px;background:#0d0f16;border:2px solid #1f2233;border-radius:14px;box-shadow:inset 0 0 24px rgba(242,166,90,.18);overflow:hidden}
@@ -23,13 +23,15 @@ h1{margin:0 0 8px;font-size:44px;line-height:1.15;letter-spacing:4px;text-transf
 .screen textarea::placeholder{color:#7d8498}
 .legs{display:flex;justify-content:space-between;width:70%}
 .legs i{width:28px;height:12px;background:#262a3d;border-radius:0 0 6px 6px}
-.bucketcol{flex:none;width:130px;display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center;font-size:18px;color:#d8dae0}
+.bucketcol{flex:none;width:130px;align-self:flex-start;margin-top:92px;display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center;font-size:18px;color:#d8dae0}
 .bucket{background:none;border:0;padding:0;cursor:pointer;display:flex;flex-direction:column;align-items:center;width:130px;height:208px}
 .bucket svg{margin-bottom:-8px}
 .bucket .tub{flex:1;width:100%;display:flex;align-items:center;justify-content:center;border-radius:6px 6px 14px 14px;background:repeating-linear-gradient(90deg,#b0262e 0 14px,#fff 14px 28px)}
 .bucket .tub span{color:#fff;font-size:28px;line-height:1.3;font-weight:700;text-shadow:0 0 3px #5a1015,0 0 6px #5a1015,0 1px 2px #5a1015}
 .bucket:hover .tub{filter:brightness(1.08)}
 .bucket:disabled{opacity:.55;cursor:wait}
+.picks{font-size:16px;color:#d8dae0}
+.picks select{background:#000;color:var(--gold);border:1px solid #62656c;border-radius:6px;padding:2px 6px;font:inherit}
 
 /* Try asking: clouds */
 .try{margin-top:56px}
@@ -76,6 +78,7 @@ summary{cursor:pointer}
 }
 @media(max-width:520px){
   .set{flex-direction:column}
+  .bucketcol{align-self:center;margin-top:0}
   .card{flex-direction:column}
   .poster{width:140px}
   .page{padding-top:36px}
@@ -101,6 +104,7 @@ summary{cursor:pointer}
           <div class="tub"><span>Get<br>Your<br>Movie<br>List</span></div>
         </button>
         <div id="quota"></div>
+        <label class="picks">Picks <select id="n"><option>5</option><option>6</option><option>7</option><option>8</option><option>9</option><option>10</option></select></label>
       </div>
     </form>
     <div class="try">
@@ -143,7 +147,7 @@ $("f").onsubmit=async e=>{
   $("go").disabled=true;$("filter").innerHTML="";
   $("out").innerHTML='<p class="hint">Searching, filtering and checking. This can take a minute…</p>';
   try{
-    const r=await fetch("/recommend",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({request:text,n:5})});
+    const r=await fetch("/recommend",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({request:text,n:+$("n").value})});
     const d=await r.json();
     if(!r.ok){$("out").innerHTML=`<p class="error">${esc(d.detail||"Something went wrong.")}</p>`;return}
     quota(d.remaining_today);

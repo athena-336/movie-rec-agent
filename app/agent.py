@@ -100,7 +100,7 @@ def recommend(client, catalog, request, user_id=None, n=3, constraints=None, con
     system = (f"You are a movie recommendation agent. Recommend up to {n} movies. "
               "Use only movies returned by the tools and base explanations on their details. "
               "In search queries describe only story, theme and mood; leave runtime and year to filter_movies. "
-              "Check details for at most 5 candidates, then submit. Respect soft preferences such as tone: "
+              f"Check details for at most {max(5, n)} candidates, then submit. Respect soft preferences such as tone: "
               "if the user wants something lighter, avoid horror and very dark films. "
               "Finish by calling submit_recommendations.")
     messages = [{"role": "user", "content":
