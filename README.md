@@ -23,6 +23,15 @@ Limits (in memory, reset on restart): `DAILY_LIMIT_PER_IP` (default 5), `DAILY_L
 
 Posters: `data/catalog.json` needs a `poster_path` per movie. If your copy lacks it, run `python scripts/add_posters.py` once (reads `data/tmdb_cache`, no key or network needed), then rebuild the image. Without posters the page shows a "No poster" box. Poster images come from TMDB, which requires the attribution line in the page footer.
 
+Other OpenAI-compatible APIs (Gemini, Groq, OpenRouter): set `LLM_PROVIDER=openai`, `OPENAI_BASE_URL`, `OPENAI_API_KEY` and `AGENT_MODEL`, for example
+
+    export OPENAI_API_KEY=<your key>
+    docker run --rm -p 8000:8000 -e LLM_PROVIDER=openai -e OPENAI_API_KEY \
+      -e OPENAI_BASE_URL=https://generativelanguage.googleapis.com/v1beta/openai/ \
+      -e AGENT_MODEL=<a Gemini Flash model id> -e MAX_CONCURRENT=3 movie-agent
+
+The adapter is `app/llm_openai.py`; it is only used when `LLM_PROVIDER=openai`, so the evaluation code is unchanged. Free-tier limits and model names change, so check the provider's current docs.
+
 The first request builds the embeddings and takes longer.
 To use the Claude API instead:
 `docker run --rm -p 8000:8000 -e ANTHROPIC_BASE_URL=https://api.anthropic.com -e ANTHROPIC_API_KEY -e AGENT_MODEL=claude-sonnet-5-5 movie-agent`

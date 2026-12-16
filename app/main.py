@@ -10,11 +10,19 @@ from pydantic import BaseModel, Field
 from .agent import recommend
 from .catalog import load_catalog
 from .limits import DailyLimiter
+from .llm_openai import OpenAICompat
 
 app = FastAPI(title="Movie Recommendation Agent")
 catalog = load_catalog()
 limiter = DailyLimiter()
 busy = threading.Semaphore(int(os.getenv("MAX_CONCURRENT", 1)))  # a local model serves one at a time
+
+
+def make_client():
+    # LLM_PROVIDER=openai uses any OpenAI-compatible API (Gemini, Groq, OpenRouter); default is Anthropic format
+    return OpenAICompat() if os.getenv("LLM_PROVIDER") == "openai" else Anthropic()
+
+
 INDEX = Path(__file__).parent / "static" / "index.html"
 
 
@@ -57,8 +65,8 @@ def post_recommend(body: Request, http: HttpRequest):
         limiter.refund(key)
         raise HTTPException(503, "The model is busy with another request. Please try again in a minute.")
     try:
-        # Anthropic() reads ANTHROPIC_API_KEY from the environment
-        result = recommend(Anthropic(), catalog, body.request, body.user_id, body.n)
+        # the SDKs read their API key and base URL from the environment
+        result = recommend(make_client(), catalog, body.request, body.user_id, body.n)
     except Exception:
         limiter.refund(key)
         raise HTTPException(502, "The recommendation failed. Please try again.")
