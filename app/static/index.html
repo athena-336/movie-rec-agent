@@ -110,7 +110,7 @@ summary{cursor:pointer}
   </section>
   <section aria-live="polite">
     <div class="filter" id="filter"></div>
-    <div id="out"><p class="hint">Your three picks will show up here.</p></div>
+    <div id="out"><p class="hint">Your picks will show up here.</p></div>
   </section>
 </div>
 </div>
@@ -143,7 +143,7 @@ $("f").onsubmit=async e=>{
   $("go").disabled=true;$("filter").innerHTML="";
   $("out").innerHTML='<p class="hint">Searching, filtering and checking. This can take a minute…</p>';
   try{
-    const r=await fetch("/recommend",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({request:text,n:3})});
+    const r=await fetch("/recommend",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({request:text,n:5})});
     const d=await r.json();
     if(!r.ok){$("out").innerHTML=`<p class="error">${esc(d.detail||"Something went wrong.")}</p>`;return}
     quota(d.remaining_today);
