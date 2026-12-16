@@ -3,7 +3,13 @@
 APANPS5560 group project. A tool-calling agent that recommends movies from a real catalog
 (MovieLens + TMDB), respects explicit constraints and skips watched titles.
 
-## Run with Docker
+## Demo
+
+![The Late Show web page](docs/demo.png)
+
+Ask in plain language. The agent finds candidates with semantic search, applies the constraints it understood (shown as the Filter tags), skips titles the user has already rated, and explains each pick.
+
+## Run it yourself (Docker)
 
 1. In LM Studio, load `qwen/qwen3-8b` (context length 8192 or more) and start the server on port 1234.
 2. Then:
