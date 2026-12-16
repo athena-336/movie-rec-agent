@@ -28,9 +28,9 @@ Other OpenAI-compatible APIs (Gemini, Groq, OpenRouter): set `LLM_PROVIDER=opena
     export OPENAI_API_KEY=<your key>
     docker run --rm -p 8000:8000 -e LLM_PROVIDER=openai -e OPENAI_API_KEY \
       -e OPENAI_BASE_URL=https://generativelanguage.googleapis.com/v1beta/openai/ \
-      -e AGENT_MODEL=<a Gemini Flash model id> -e MAX_CONCURRENT=3 movie-agent
+      -e AGENT_MODEL=gemini-3.5-flash-lite -e MAX_CONCURRENT=3 movie-agent
 
-The adapter is `app/llm_openai.py`; it is only used when `LLM_PROVIDER=openai`, so the evaluation code is unchanged. Free-tier limits and model names change, so check the provider's current docs.
+`gemini-3.5-flash-lite` on the Gemini free tier worked in manual testing (`gemini-3.8-flash` was not confirmed). The adapter is `app/llm_openai.py`; it is only used when `LLM_PROVIDER=openai`, so the evaluation code is unchanged. Free-tier limits and model names change, so check the provider's current docs.
 
 The first request builds the embeddings and takes longer.
 To use the Claude API instead:
