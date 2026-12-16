@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Movie Recommendation Agent</title>
+<style>
+:root{--bg:#14161f;--card:#1e2130;--text:#eef0f6;--mute:#9aa3b8;--accent:#f2a65a;--line:#2d3248}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:17px/1.5 system-ui,sans-serif}
+main{max-width:760px;margin:0 auto;padding:48px 20px 80px}
+h1{font-size:34px;margin:0 0 6px}.sub{color:var(--mute);margin:0 0 28px}
+form{display:flex;gap:10px}textarea{flex:1;min-height:84px;resize:vertical;background:var(--card);color:var(--text);border:1px solid var(--line);border-radius:10px;padding:12px;font:inherit}
+button{background:var(--accent);color:#1a1205;border:0;border-radius:10px;padding:0 22px;font:600 16px system-ui;cursor:pointer}
+button:disabled{opacity:.5;cursor:wait}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}.chips button{background:var(--card);color:var(--mute);border:1px solid var(--line);padding:6px 12px;font:14px system-ui;border-radius:999px}
+.meta{color:var(--mute);font-size:14px;margin:14px 0}.tag{display:inline-block;background:var(--card);border:1px solid var(--line);border-radius:6px;padding:2px 8px;margin-right:6px;font-size:13px;color:var(--accent)}
+.movie{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px 20px;margin:14px 0}
+.movie h3{margin:0 0 4px;font-size:21px}.movie .facts{color:var(--mute);font-size:14px;margin-bottom:8px}.movie p{margin:0}
+.error{color:#ff9b9b;margin-top:16px}details{margin-top:18px;color:var(--mute);font-size:14px}
+</style></head><body><main>
+<h1>Movie Recommendation Agent</h1>
+<p class="sub">Describe what you want to watch. The agent searches a real catalog, applies your constraints and explains each pick.</p>
+<form id="f"><textarea id="q" maxlength="500" placeholder="A mind-bending sci-fi movie, but lighter and under two hours"></textarea><button id="go">Recommend</button></form>
+<div class="chips" id="chips"></div>
+<div class="meta" id="quota"></div>
+<div id="out"></div>
+<script>
+const $=id=>document.getElementById(id);
+const examples=["A mind-bending sci-fi movie, under two hours","A feel-good comedy from the 90s","Something scary but not too gory","An animated film the whole family can enjoy"];
+examples.forEach(t=>{const b=document.createElement("button");b.type="button";b.textContent=t;b.onclick=()=>{$("q").value=t};$("chips").append(b)});
+const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+function quota(n){$("quota").textContent=n==null?"":`${n} free request${n==1?"":"s"} left today`}
+fetch("/limits").then(r=>r.json()).then(d=>quota(d.remaining_today)).catch(()=>{});
+$("f").onsubmit=async e=>{
+  e.preventDefault();const text=$("q").value.trim();if(!text)return;
+  $("go").disabled=true;$("out").innerHTML='<p class="meta">Searching, filtering and checking. This can take a minute…</p>';
+  try{
+    const r=await fetch("/recommend",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({request:text,n:3})});
+    const d=await r.json();
+    if(!r.ok){$("out").innerHTML=`<p class="error">${esc(d.detail||"Something went wrong.")}</p>`;return}
+    quota(d.remaining_today);
+    const c=d.constraints||{};const tags=[...(c.genres||[]),c.max_runtime?`≤ ${c.max_runtime} min`:"",c.min_year?`from ${c.min_year}`:"",c.max_year?`until ${c.max_year}`:""].filter(Boolean);
+    let h=tags.length?`<div class="meta">Understood constraints: ${tags.map(t=>`<span class="tag">${esc(t)}</span>`).join("")}</div>`:"";
+    h+=d.recommendations.length?d.recommendations.map(m=>`<div class="movie"><h3>${esc(m.title)}</h3><div class="facts">${esc(m.year)} · ${esc(m.runtime)} min · ${esc((m.genres||[]).join(", "))}</div><p>${esc(m.explanation)}</p></div>`).join(""):'<p class="error">No recommendation met every constraint. Try rephrasing.</p>';
+    const steps=(d.trace||[]).map(t=>t.tool).join(" → ");
+    h+=`<details><summary>What the agent did</summary><p>${esc(steps)}</p></details>`;
+    $("out").innerHTML=h;
+  }catch{$("out").innerHTML='<p class="error">Could not reach the server.</p>'}
+  finally{$("go").disabled=false}
+};
+</script></main></body></html>

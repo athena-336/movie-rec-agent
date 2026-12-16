@@ -11,7 +11,9 @@ APANPS5560 group project. A tool-calling agent that recommends movies from a rea
         docker build -t movie-agent .
         docker run --rm -p 8000:8000 movie-agent
 
-3. Open http://localhost:8000/docs
+3. Open http://localhost:8000 for the web page, or http://localhost:8000/docs for the API.
+
+Limits (in memory, reset on restart): `DAILY_LIMIT_PER_IP` (default 5), `DAILY_LIMIT_TOTAL` (default 100), `MAX_CONCURRENT` (default 1). Add `-e` for each to `docker run` to change them.
 
 The first request builds the embeddings and takes longer.
 To use the Claude API instead:
