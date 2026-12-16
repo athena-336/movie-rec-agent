@@ -71,6 +71,7 @@ def to_record(movie_id, d):
         "genres": ["Sci-Fi" if g["name"] == "Science Fiction" else g["name"]
                    for g in d.get("genres", [])],
         "overview": d.get("overview") or "",
+        "poster_path": d.get("poster_path") or None,
         "keywords": [k["name"] for k in (d.get("keywords") or {}).get("keywords", [])],
         "cast": [c["name"] for c in credits.get("cast", [])[:5]],
         "director": [c["name"] for c in credits.get("crew", []) if c.get("job") == "Director"],

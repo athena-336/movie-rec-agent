@@ -1,48 +1,165 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Movie Recommendation Agent</title>
+<title>The Late Show | Movie Recommendation Agent</title>
 <style>
-:root{--bg:#14161f;--card:#1e2130;--text:#eef0f6;--mute:#9aa3b8;--accent:#f2a65a;--line:#2d3248}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:17px/1.5 system-ui,sans-serif}
-main{max-width:760px;margin:0 auto;padding:48px 20px 80px}
-h1{font-size:34px;margin:0 0 6px}.sub{color:var(--mute);margin:0 0 28px}
-form{display:flex;gap:10px}textarea{flex:1;min-height:84px;resize:vertical;background:var(--card);color:var(--text);border:1px solid var(--line);border-radius:10px;padding:12px;font:inherit}
-button{background:var(--accent);color:#1a1205;border:0;border-radius:10px;padding:0 22px;font:600 16px system-ui;cursor:pointer}
-button:disabled{opacity:.5;cursor:wait}
-.chips{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}.chips button{background:var(--card);color:var(--mute);border:1px solid var(--line);padding:6px 12px;font:14px system-ui;border-radius:999px}
-.meta{color:var(--mute);font-size:14px;margin:14px 0}.tag{display:inline-block;background:var(--card);border:1px solid var(--line);border-radius:6px;padding:2px 8px;margin-right:6px;font-size:13px;color:var(--accent)}
-.movie{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px 20px;margin:14px 0}
-.movie h3{margin:0 0 4px;font-size:21px}.movie .facts{color:var(--mute);font-size:14px;margin-bottom:8px}.movie p{margin:0}
-.error{color:#ff9b9b;margin-top:16px}details{margin-top:18px;color:var(--mute);font-size:14px}
-</style></head><body><main>
-<h1>Movie Recommendation Agent</h1>
-<p class="sub">Describe what you want to watch. The agent searches a real catalog, applies your constraints and explains each pick.</p>
-<form id="f"><textarea id="q" maxlength="500" placeholder="A mind-bending sci-fi movie, but lighter and under two hours"></textarea><button id="go">Recommend</button></form>
-<div class="chips" id="chips"></div>
-<div class="meta" id="quota"></div>
-<div id="out"></div>
+:root{--gold:#e8cf9a;--wine:#7c1a20;--red:#b0262e;--text:#eef0f6;--mute:#a8b0c4;--link:#e6b866}
+*{box-sizing:border-box}
+body{margin:0;background:#000;color:var(--text);font:18px/1.5 system-ui,-apple-system,'Segoe UI',sans-serif;min-height:100vh;display:flex;flex-direction:column;overflow-x:hidden}
+button{font-family:inherit}
+.page{flex:1;width:100%;max-width:1240px;margin:0 auto;padding:56px 24px 48px}
+.serif{font-family:Georgia,'Times New Roman',serif}
+header{text-align:center;margin-bottom:56px}
+h1{margin:0 0 8px;font-size:44px;line-height:1.15;letter-spacing:4px;text-transform:uppercase;font-style:italic;color:var(--gold);text-shadow:1px 1px 0 var(--wine),2px 3px 5px rgba(0,0,0,.6)}
+.sub{margin:0;font-size:26px;line-height:1.25;color:#d8dae0}
+.grid{display:grid;grid-template-columns:minmax(0,560px) minmax(0,1fr);gap:56px;align-items:start}
+
+/* TV + popcorn */
+.set{display:flex;align-items:center;gap:20px}
+.tvwrap{flex:1;min-width:0;max-width:444px;display:flex;flex-direction:column;align-items:center}
+.antenna{margin-bottom:-4px;flex:none}
+.tv{width:100%;background:#5c5f66;border-radius:22px;padding:12px 12px 16px;box-shadow:0 4px 0 #262a3d}
+.screen{height:261px;background:#0d0f16;border:2px solid #1f2233;border-radius:14px;box-shadow:inset 0 0 24px rgba(242,166,90,.18);overflow:hidden}
+.screen textarea{display:block;width:100%;height:100%;resize:none;border:0;outline:0;background:transparent;color:var(--text);font:22px/1.5 system-ui,sans-serif;padding:14px 16px}
+.screen textarea::placeholder{color:#7d8498}
+.legs{display:flex;justify-content:space-between;width:70%}
+.legs i{width:28px;height:12px;background:#262a3d;border-radius:0 0 6px 6px}
+.bucketcol{flex:none;width:130px;display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center;font-size:18px;color:#d8dae0}
+.bucket{background:none;border:0;padding:0;cursor:pointer;display:flex;flex-direction:column;align-items:center;width:130px;height:208px}
+.bucket svg{margin-bottom:-8px}
+.bucket .tub{flex:1;width:100%;display:flex;align-items:center;justify-content:center;border-radius:6px 6px 14px 14px;background:repeating-linear-gradient(90deg,#b0262e 0 14px,#fff 14px 28px)}
+.bucket .tub span{color:#fff;font-size:28px;line-height:1.3;font-weight:700;text-shadow:0 0 3px #5a1015,0 0 6px #5a1015,0 1px 2px #5a1015}
+.bucket:hover .tub{filter:brightness(1.08)}
+.bucket:disabled{opacity:.55;cursor:wait}
+
+/* Try asking: clouds */
+.try{margin-top:56px}
+.label{display:block;font-size:18px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--gold);margin-bottom:22px}
+.clouds{display:flex;flex-direction:column;gap:30px;align-items:flex-start}
+.cloud{position:relative;width:100%;max-width:480px;background:#fff;color:#3a3f58;border:0;border-radius:999px;padding:12px 30px;font-size:18px;text-align:center;cursor:pointer;isolation:isolate;filter:drop-shadow(0 1px 1px rgba(120,100,60,.45))}
+.cloud::before,.cloud::after{content:'';position:absolute;left:14px;right:14px;height:18px;z-index:-1;background-image:radial-gradient(circle 9px at 9px 9px,#fff 98%,transparent 100%);background-size:18px 18px;background-repeat:repeat-x}
+.cloud::before{top:-9px}.cloud::after{bottom:-9px}
+.cloud:hover{color:var(--wine)}
+
+/* results */
+.filter{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 22px;min-height:44px}
+.filter .label{margin:0 6px 0 0}
+.tag{background:#e6d9bb;border-radius:6px;padding:4px 10px;font-size:18px;color:var(--wine);font-weight:600}
+.card{display:flex;gap:20px;background:#4a4d54;border:1px solid #62656c;border-radius:12px;padding:20px;margin-bottom:36px}
+.poster{flex:none;width:150px;aspect-ratio:2/3;align-self:flex-start;background:#2a2f45;border-radius:8px;overflow:hidden;display:flex;align-items:center;justify-content:center;color:var(--mute);text-align:center;font-size:16px}
+.poster img{width:100%;height:100%;object-fit:cover;display:block}
+.info{flex:1;min-width:0;display:flex;flex-direction:column;gap:6px}
+.info h3{margin:0;font-size:22px;line-height:1.2}
+.facts{color:var(--mute)}
+.info p{margin:4px 0 0;font-size:20px;line-height:1.5;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.info p.open{-webkit-line-clamp:unset;display:block}
+.more{align-self:flex-start;background:none;border:0;padding:4px 0;font-size:18px;font-weight:600;color:var(--mute);cursor:pointer}
+.more:hover{color:var(--text)}
+.watch{display:flex;flex-wrap:wrap;align-items:center;gap:0 14px;margin-top:auto;color:var(--mute)}
+.watch a{color:var(--link);text-decoration:none;font-weight:600;padding:10px 0;border-bottom:1px solid transparent}
+.watch a:hover{color:#ffd9a8;border-bottom-color:#ffd9a8}
+.hint,.error{color:var(--mute);margin:0}
+.error{color:#ff9b9b}
+details{color:var(--mute);margin-top:8px}
+summary{cursor:pointer}
+
+/* seats */
+.seats{margin-top:auto;padding-top:24px;overflow:hidden}
+.row{display:flex;gap:8px;justify-content:center;padding:0 8px}
+.s{flex:1;max-width:64px;min-width:0;height:40px;margin-bottom:19px;background:var(--red);border-radius:14px 14px 4px 4px;position:relative}
+.s::after{content:'';position:absolute;left:0;right:0;top:43px;height:16px;background:var(--wine);border-radius:4px 4px 8px 8px}
+.credit{text-align:center;color:#6b7080;font-size:13px;padding:0 16px 14px;background:#000;position:relative}
+
+@media(max-width:960px){
+  .grid{grid-template-columns:minmax(0,1fr);gap:40px}
+  h1{font-size:34px;letter-spacing:3px}.sub{font-size:20px}
+  .try{margin-top:48px}
+}
+@media(max-width:520px){
+  .set{flex-direction:column}
+  .card{flex-direction:column}
+  .poster{width:140px}
+  .page{padding-top:36px}
+  .s:nth-child(n+9){display:none}
+}
+</style></head><body>
+<div class="page">
+<header>
+  <h1 class="serif">The Late Show</h1>
+  <p class="sub serif">What's in your mind? Put anything down and have a best movie night today!</p>
+</header>
+<div class="grid">
+  <section>
+    <form id="f" class="set">
+      <div class="tvwrap">
+        <svg class="antenna" width="120" height="56" viewBox="0 0 120 56" aria-hidden="true"><line x1="60" y1="54" x2="22" y2="6" stroke="#262a3d" stroke-width="4" stroke-linecap="round"/><line x1="60" y1="54" x2="98" y2="6" stroke="#262a3d" stroke-width="4" stroke-linecap="round"/><circle cx="22" cy="6" r="4" fill="#262a3d"/><circle cx="98" cy="6" r="4" fill="#262a3d"/><ellipse cx="60" cy="54" rx="16" ry="5" fill="#3a3f58"/></svg>
+        <div class="tv"><div class="screen"><textarea id="q" maxlength="500" aria-label="Describe the movie you want" placeholder="type anything for recommendation..."></textarea></div></div>
+        <div class="legs"><i></i><i></i></div>
+      </div>
+      <div class="bucketcol">
+        <button class="bucket" id="go" type="submit" aria-label="Get your movie list">
+          <svg width="96" height="34" viewBox="0 0 96 34" aria-hidden="true"><circle cx="16" cy="22" r="11" fill="#fff3c4"/><circle cx="34" cy="14" r="12" fill="#fff8dc"/><circle cx="54" cy="12" r="12" fill="#fff3c4"/><circle cx="74" cy="18" r="11" fill="#fff8dc"/><circle cx="44" cy="26" r="10" fill="#f7d36b"/><circle cx="64" cy="27" r="9" fill="#fff3c4"/><circle cx="26" cy="28" r="8" fill="#f7d36b"/></svg>
+          <div class="tub"><span>Get<br>Your<br>Movie<br>List</span></div>
+        </button>
+        <div id="quota"></div>
+      </div>
+    </form>
+    <div class="try">
+      <span class="label">Try asking</span>
+      <div class="clouds" id="clouds"></div>
+    </div>
+  </section>
+  <section aria-live="polite">
+    <div class="filter" id="filter"></div>
+    <div id="out"><p class="hint">Your three picks will show up here.</p></div>
+  </section>
+</div>
+</div>
+<div class="seats" aria-hidden="true"><div class="row" id="r1"></div><div class="row" id="r2"></div></div>
+<div class="credit">This product uses the TMDB API but is not endorsed or certified by TMDB.</div>
 <script>
 const $=id=>document.getElementById(id);
-const examples=["A mind-bending sci-fi movie, under two hours","A feel-good comedy from the 90s","Something scary but not too gory","An animated film the whole family can enjoy"];
-examples.forEach(t=>{const b=document.createElement("button");b.type="button";b.textContent=t;b.onclick=()=>{$("q").value=t};$("chips").append(b)});
 const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+for(const r of ["r1","r2"])$(r).innerHTML='<div class="s"></div>'.repeat(20);
+
+const examples=["A mind-bending sci-fi movie, under two hours","A feel-good comedy from the 90s","Something scary but not too gory"];
+examples.forEach(t=>{const b=document.createElement("button");b.type="button";b.className="cloud";b.textContent=t;b.onclick=()=>{$("q").value=t;$("q").focus()};$("clouds").append(b)});
+
 function quota(n){$("quota").textContent=n==null?"":`${n} free request${n==1?"":"s"} left today`}
 fetch("/limits").then(r=>r.json()).then(d=>quota(d.remaining_today)).catch(()=>{});
+
+const platforms=[["Netflix",t=>`https://www.netflix.com/search?q=${t}`],["HBO Max",t=>`https://www.max.com/search?q=${t}`],["Disney+",t=>`https://www.disneyplus.com/search?q=${t}`],["Prime Video",t=>`https://www.primevideo.com/search?phrase=${t}`]];
+function card(m){
+  const t=encodeURIComponent(m.title);
+  const poster=m.poster?`<img src="${esc(m.poster)}" alt="Poster of ${esc(m.title)}" loading="lazy" onerror="this.parentNode.textContent='No poster'">`:"No poster";
+  const facts=[m.year,m.runtime?`${m.runtime} min`:"",(m.genres||[]).join(", ")].filter(Boolean).join(" · ");
+  return `<article class="card"><div class="poster">${poster}</div><div class="info">
+    <h3 class="serif">${esc(m.title)}</h3><div class="facts">${esc(facts)}</div>
+    <p>${esc(m.explanation)}</p><button type="button" class="more" hidden>More</button>
+    <div class="watch"><span>Watch on</span>${platforms.map(([n,u])=>`<a href="${u(t)}" target="_blank" rel="noopener">${n}</a>`).join("")}</div>
+  </div></article>`}
+
 $("f").onsubmit=async e=>{
   e.preventDefault();const text=$("q").value.trim();if(!text)return;
-  $("go").disabled=true;$("out").innerHTML='<p class="meta">Searching, filtering and checking. This can take a minute…</p>';
+  $("go").disabled=true;$("filter").innerHTML="";
+  $("out").innerHTML='<p class="hint">Searching, filtering and checking. This can take a minute…</p>';
   try{
     const r=await fetch("/recommend",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({request:text,n:3})});
     const d=await r.json();
     if(!r.ok){$("out").innerHTML=`<p class="error">${esc(d.detail||"Something went wrong.")}</p>`;return}
     quota(d.remaining_today);
-    const c=d.constraints||{};const tags=[...(c.genres||[]),c.max_runtime?`≤ ${c.max_runtime} min`:"",c.min_year?`from ${c.min_year}`:"",c.max_year?`until ${c.max_year}`:""].filter(Boolean);
-    let h=tags.length?`<div class="meta">Understood constraints: ${tags.map(t=>`<span class="tag">${esc(t)}</span>`).join("")}</div>`:"";
-    h+=d.recommendations.length?d.recommendations.map(m=>`<div class="movie"><h3>${esc(m.title)}</h3><div class="facts">${esc(m.year)} · ${esc(m.runtime)} min · ${esc((m.genres||[]).join(", "))}</div><p>${esc(m.explanation)}</p></div>`).join(""):'<p class="error">No recommendation met every constraint. Try rephrasing.</p>';
+    const c=d.constraints||{};
+    const tags=[...(c.genres||[]),c.max_runtime?`≤ ${c.max_runtime} min`:"",c.min_year?`from ${c.min_year}`:"",c.max_year?`until ${c.max_year}`:""].filter(Boolean);
+    if(tags.length)$("filter").innerHTML='<span class="label">Filter</span>'+tags.map(t=>`<span class="tag">${esc(t)}</span>`).join("");
+    let h=d.recommendations.length?d.recommendations.map(card).join(""):'<p class="error">No recommendation met every constraint. Try rephrasing.</p>';
     const steps=(d.trace||[]).map(t=>t.tool).join(" → ");
     h+=`<details><summary>What the agent did</summary><p>${esc(steps)}</p></details>`;
     $("out").innerHTML=h;
+    // show "More" only where the text is actually cut off
+    document.querySelectorAll(".info").forEach(box=>{
+      const p=box.querySelector("p"),b=box.querySelector(".more");
+      if(p.scrollHeight>p.clientHeight+1){b.hidden=false;b.onclick=()=>{const o=p.classList.toggle("open");b.textContent=o?"Less":"More"}}
+    });
   }catch{$("out").innerHTML='<p class="error">Could not reach the server.</p>'}
   finally{$("go").disabled=false}
 };
-</script></main></body></html>
+</script></body></html>

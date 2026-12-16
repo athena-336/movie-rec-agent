@@ -18,6 +18,11 @@ busy = threading.Semaphore(int(os.getenv("MAX_CONCURRENT", 1)))  # a local model
 INDEX = Path(__file__).parent / "static" / "index.html"
 
 
+def poster_url(path):
+    # TMDB serves images from a public CDN; w342 is plenty for a 150 px card
+    return f"https://image.tmdb.org/t/p/w342{path}" if path else None
+
+
 class Request(BaseModel):
     request: str = Field(min_length=1, max_length=500)
     user_id: str | None = None
@@ -61,6 +66,7 @@ def post_recommend(body: Request, http: HttpRequest):
         busy.release()
     for pick in result["recommendations"]:
         movie = catalog.movies.get(pick["movie_id"], {})
-        pick.update(year=movie.get("year"), runtime=movie.get("runtime"), genres=movie.get("genres"))
+        pick.update(year=movie.get("year"), runtime=movie.get("runtime"), genres=movie.get("genres"),
+                    poster=poster_url(movie.get("poster_path")))
     result["remaining_today"] = limiter.remaining(key)
     return result

@@ -15,6 +15,8 @@ APANPS5560 group project. A tool-calling agent that recommends movies from a rea
 
 Limits (in memory, reset on restart): `DAILY_LIMIT_PER_IP` (default 5), `DAILY_LIMIT_TOTAL` (default 100), `MAX_CONCURRENT` (default 1). Add `-e` for each to `docker run` to change them.
 
+Posters: `data/catalog.json` needs a `poster_path` per movie. If your copy lacks it, run `python scripts/add_posters.py` once (reads `data/tmdb_cache`, no key or network needed), then rebuild the image. Without posters the page shows a "No poster" box. Poster images come from TMDB, which requires the attribution line in the page footer.
+
 The first request builds the embeddings and takes longer.
 To use the Claude API instead:
 `docker run --rm -p 8000:8000 -e ANTHROPIC_BASE_URL=https://api.anthropic.com -e ANTHROPIC_API_KEY -e AGENT_MODEL=claude-sonnet-5-5 movie-agent`
